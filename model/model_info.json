@@ -1,0 +1,12 @@
+{
+  "algorithm": "TF-IDF + LinearSVC (Calibrated)",
+  "accuracy": 0.997057965231581,
+  "classes": [
+    "negative",
+    "neutral",
+    "positive"
+  ],
+  "num_samples": 839555,
+  "text_column": "text",
+  "label_column": "emotion"
+}

@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% block content %}
+  <div class="p-5 mb-4 bg-light rounded-3">
+    <div class="container-fluid py-5">
+      <h1 class="display-6">Welcome to the Feedback Platform</h1>
+      <p class="col-md-8 fs-5">Sign up or sign in to share your experience. Admins can view the dashboard for insights.</p>
+      <a class="btn btn-primary btn-lg" href="{{ url_for('signup') }}">Get Started</a>
+    </div>
+  </div>
+{% endblock %}
