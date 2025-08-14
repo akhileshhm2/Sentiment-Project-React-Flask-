@@ -12,7 +12,6 @@ MODEL_PATH = os.path.join(BASE_DIR, "model", "sentiment_model.pkl")
 app = Flask(__name__)
 app.secret_key = os.environ.get("SECRET_KEY", "super-secret-key")
 
-# --- Database helpers ---
 def get_db():
     if "db" not in g:
         g.db = sqlite3.connect(DB_PATH)
@@ -51,7 +50,6 @@ def init_db():
 with app.app_context():
     init_db()
 
-# --- Load ML model ---
 MODEL = None
 if os.path.exists(MODEL_PATH):
     try:
@@ -63,7 +61,7 @@ if os.path.exists(MODEL_PATH):
 def predict_sentiment(text):
     """Return (label, score-like proxy)."""
     if MODEL is None:
-        # Fallback simple heuristic if model isn't available
+        
         t = text.lower()
         pos_words = ["good","great","love","excellent","awesome","nice","happy","satisfied"]
         neg_words = ["bad","terrible","hate","poor","awful","angry","sad","disappointed"]
@@ -72,7 +70,7 @@ def predict_sentiment(text):
         if pos > neg: return "positive", 0.6 + 0.1*pos
         if neg > pos: return "negative", 0.6 + 0.1*neg
         return "neutral", 0.5
-    # Try to obtain probabilities if available
+    
     try:
         if hasattr(MODEL, "predict_proba"):
             proba = MODEL.predict_proba([text])[0]
@@ -89,7 +87,9 @@ def predict_sentiment(text):
     except Exception:
         return "neutral", 0.5
 
-# --- Auth helpers ---
+
+
+
 def current_user():
     if "user_id" in session:
         db = get_db()
@@ -100,14 +100,14 @@ def current_user():
 def is_admin():
     return session.get("is_admin") is True
 
-# --- Routes ---
+
 @app.route("/")
 def index():
     if current_user():
         return redirect(url_for("feedback"))
     return render_template("index.html")
 
-# SignUp
+
 @app.route("/signup", methods=["GET","POST"])
 def signup():
     if request.method == "POST":
@@ -116,7 +116,7 @@ def signup():
         password = request.form.get("password","")
         confirm = request.form.get("confirm","")
 
-        # basic validation
+        
         errors = []
         if not username or not email or not password:
             errors.append("All fields are required.")
@@ -145,7 +145,7 @@ def signup():
 
     return render_template("signup.html")
 
-# SignIn (User)
+
 @app.route("/signin", methods=["GET","POST"])
 def signin():
     if request.method == "POST":
@@ -162,7 +162,7 @@ def signin():
         flash("Invalid credentials.", "danger")
     return render_template("signin.html")
 
-# Feedback (User)
+
 @app.route("/feedback", methods=["GET","POST"])
 def feedback():
     user = current_user()
@@ -202,7 +202,7 @@ def logout():
     flash("Logged out.", "info")
     return redirect(url_for("index"))
 
-# --- Admin ---
+
 @app.route("/admin/signin", methods=["GET","POST"])
 def admin_signin():
     if request.method == "POST":
@@ -227,15 +227,15 @@ def admin_dashboard():
     if not is_admin():
         return redirect(url_for("admin_signin"))
     db = get_db()
-    # Summary metrics
+    
     total_users = db.execute("SELECT COUNT(*) FROM users").fetchone()[0]
     total_reviews = db.execute("SELECT COUNT(*) FROM feedback").fetchone()[0]
     avg_rating = db.execute("SELECT AVG(rating) FROM feedback").fetchone()[0] or 0
-    # Sentiment counts
+    
     sentiment_counts = dict(db.execute("""
         SELECT sentiment_label, COUNT(*) FROM feedback GROUP BY sentiment_label
     """).fetchall() or [])
-    # Latest reviews with user info
+    
     latest = db.execute("""
         SELECT f.id, u.username, f.rating, f.comment, f.sentiment_label, f.sentiment_score, f.created_at
         FROM feedback f
